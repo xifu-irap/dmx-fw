@@ -65,7 +65,7 @@ end entity dmem_ecc;
 
 architecture RTL of dmem_ecc is
 constant c_RAM_TYPE           : string    := c_RAM_TYPE(g_RAM_TYPE)                                         ; --! RAM: type
-constant c_RAM_INIT           : string    := conv_ram_init(g_RAM_INIT, c_RAM_ECC_ADD_S, c_RAM_DATA_S)       ; --! RAM: content at initialization
+constant c_RAM_INIT           : string    := ""                                                             ; --! RAM: content at initialization
 
 signal   a_mem                : t_mem( add(g_RAM_ADD_S downto 0), data_w(g_RAM_DATA_S-1 downto 0))          ; --! Memory port A inputs (scrubbing with ping-pong buffer bit for parameters storage)
 
@@ -85,7 +85,8 @@ begin
 
       I_mem_scrubbing: entity work.mem_scrubbing generic map (
          g_MEM_ADD_S          => g_RAM_ADD_S          , -- integer                                          ; --! Memory address size (no ping-pong buffer bit)
-         g_MEM_DATA_S         => g_RAM_DATA_S           -- integer                                            --! Memory Data to write in memory size
+         g_MEM_DATA_S         => g_RAM_DATA_S         , -- integer                                          ; --! Memory Data to write in memory size
+         g_MEM_INIT           => g_RAM_INIT             -- integer_vector                                     --! Memory content at initialization
       ) port map (
          i_rst                => i_a_rst              , -- in     std_logic                                 ; --! Reset asynchronous assertion, synchronous de-assertion ('0' = Inactive, '1' = Active)
          i_clk                => i_a_clk              , -- in     std_logic                                 ; --! System Clock

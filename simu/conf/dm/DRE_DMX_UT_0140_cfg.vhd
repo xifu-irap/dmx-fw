@@ -33,7 +33,7 @@ configuration DRE_DMX_UT_0140_cfg of top_dmx_tb is
       -- ------------------------------------------------------------------------------------------------------
       for I_parser : parser
          use entity work.parser generic map (
-            g_SIM_TIME           => 3170 us              , -- time    := c_SIM_TIME_DEF                     ; --! Simulation time
+            g_SIM_TIME           => 3172 us              , -- time    := c_SIM_TIME_DEF                     ; --! Simulation time
             g_BRD_MDL            => "dm"                 , -- string  := c_BRD_MDL_DEF                      ; --! Board model
             g_TST_NUM            => "0140"                 -- string  := c_TST_NUM_DEF                        --! Test number
          );

@@ -22,7 +22,8 @@
 --    Automatic Generation    No
 --    Code Rules Reference    SOC of design and VHDL handbook for VLSI development, CNES Edition (v2.1)
 -- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---!   @details                Memory scrubbing with ping-pong buffer bit for address management
+--!   @details                Memory scrubbing with ping-pong buffer bit for address management.
+--!                           Initialization memory sequency at start
 -- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 library ieee;
 use     ieee.std_logic_1164.all;
@@ -34,7 +35,8 @@ use     work.pkg_project.all;
 
 entity mem_scrubbing is generic (
          g_MEM_ADD_S          : integer                                                                     ; --! Memory address size (no ping-pong buffer bit)
-         g_MEM_DATA_S         : integer                                                                       --! Memory Data to write in memory size
+         g_MEM_DATA_S         : integer                                                                     ; --! Memory Data to write in memory size
+         g_MEM_INIT           : integer_vector                                                                --! Memory content at initialization
    ); port (
          i_rst                : in     std_logic                                                            ; --! Reset asynchronous assertion, synchronous de-assertion ('0' = Inactive, '1' = Active)
          i_clk                : in     std_logic                                                            ; --! System Clock
@@ -46,7 +48,7 @@ end entity mem_scrubbing;
 
 architecture RTL of mem_scrubbing is
 signal   mem_add_pp           : std_logic                                                                   ; --! Memory : ping-pong buffer bit for address management
-signal   mem_add_scrub        : std_logic_vector(g_MEM_ADD_S   downto 0)                                    ; --! Memory : address with ping-pong buffer bit scrubbed
+signal   mem_add_scrub        : std_logic_vector(g_MEM_ADD_S+1 downto 0)                                    ; --! Memory : address with ping-pong buffer bit scrubbed
 
 begin
 
@@ -57,10 +59,11 @@ begin
    begin
 
       if i_rst = c_RST_LEV_ACT then
-         mem_add_pp           <= c_MEM_STR_ADD_PP_DEF;
-         mem_add_scrub        <= c_MINUSONE(mem_add_scrub'range);
-         o_mem_with_scrub.add <= c_MINUSONE(o_mem_with_scrub.add'range);
-         o_mem_with_scrub.we  <= c_LOW_LEV;
+         mem_add_pp              <= c_MEM_STR_ADD_PP_DEF;
+         mem_add_scrub           <= c_ZERO(mem_add_scrub'range);
+         o_mem_with_scrub.add    <= c_ZERO(o_mem_with_scrub.add'range);
+         o_mem_with_scrub.we     <= c_LOW_LEV;
+         o_mem_with_scrub.data_w <= c_ZERO(o_mem_with_scrub.data_w'range);
 
       elsif rising_edge(i_clk) then
          if i_mem_no_scrub.pp = c_HGH_LEV then
@@ -68,14 +71,22 @@ begin
 
          end if;
 
-         if i_mem_no_scrub.cs = c_HGH_LEV then
-            o_mem_with_scrub.add <= (i_mem_no_scrub.we xor mem_add_pp) & i_mem_no_scrub.add;
-            o_mem_with_scrub.we  <= i_mem_no_scrub.we;
+         if mem_add_scrub(mem_add_scrub'high) = c_LOW_LEV then
+            mem_add_scrub           <= std_logic_vector(unsigned(mem_add_scrub) + 1);
+            o_mem_with_scrub.add    <= mem_add_scrub(o_mem_with_scrub.add'range);
+            o_mem_with_scrub.we     <= c_HGH_LEV;
+            o_mem_with_scrub.data_w <= std_logic_vector(to_unsigned(g_MEM_INIT(to_integer(unsigned(mem_add_scrub))), o_mem_with_scrub.data_w'length));
+
+         elsif i_mem_no_scrub.cs = c_LOW_LEV then
+            mem_add_scrub(mem_add_scrub'high-1 downto 0) <= std_logic_vector(unsigned(mem_add_scrub(mem_add_scrub'high-1 downto 0)) + 1);
+            o_mem_with_scrub.add    <= mem_add_scrub(o_mem_with_scrub.add'range);
+            o_mem_with_scrub.we     <= c_LOW_LEV;
+            o_mem_with_scrub.data_w <= i_mem_no_scrub.data_w;
 
          else
-            mem_add_scrub  <= std_logic_vector(unsigned(mem_add_scrub) + 1);
-            o_mem_with_scrub.add <= mem_add_scrub;
-            o_mem_with_scrub.we  <= c_LOW_LEV;
+            o_mem_with_scrub.add    <= (i_mem_no_scrub.we xor mem_add_pp) & i_mem_no_scrub.add;
+            o_mem_with_scrub.we     <= i_mem_no_scrub.we;
+            o_mem_with_scrub.data_w <= i_mem_no_scrub.data_w;
 
          end if;
 
@@ -85,6 +96,5 @@ begin
 
    o_mem_with_scrub.pp     <= mem_add_pp;
    o_mem_with_scrub.cs     <= c_HGH_LEV;
-   o_mem_with_scrub.data_w <= i_mem_no_scrub.data_w;
 
 end architecture RTL;
