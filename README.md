@@ -2,7 +2,7 @@
 DRE-DEMUX TDM firmware, specific to Demonstrator Model Board 2: https://github.com/xifu-irap/dmx-fw/tree/DM_DMX2
 
    - FPGA target: DM2: NG-LARGE (NanoXplore)
-   - Synthesis tool: nxdesignsuite v24.3.0.0
+   - Synthesis tool: nxdesignsuite v26.1.0.5
    - Firmware specification:
       + IRAP/XIFU-DRE/FM/SP/0065 - DRE TDM firmware requirements, ed. 3.0
       + IRAP/XIFU-DRE/FM/SP/0069 - DRE Inter-Modules Telemetry And Commands Definition, ed. 7.0
